@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>PhET + Analisis AI (Versi 2)</title>
+  <style>
+    html, body { height: 100%; }
+    *{box-sizing:border-box}
+    body{margin:0;font:14px system-ui, -apple-system, Segoe UI, Roboto, Arial;background:#fff;color:#111}
+    .wrap{
+      display:grid;
+      grid-template-columns: 1fr 380px;
+      gap:8px;
+      width:100%;
+      height:100vh; /* penuh tinggi viewport dalam iframe */
+    }
+    .simWrap{width:100%; height:100%; background:#f3f4f6}
+    .sim{width:100%; height:100%; border:none}
+    aside{border-left:1px solid #e5e7eb;padding:10px;display:flex;flex-direction:column;min-width:260px}
+    h1{font-size:16px;margin:0 0 8px}
+    .hint{font-size:12px;color:#6b7280;margin-bottom:8px}
+    label{font-size:12px;color:#374151}
+    input[type="number"]{width:100%;padding:6px 8px;margin:4px 0 8px;border:1px solid #d1d5db;border-radius:8px}
+    button{padding:8px 12px;border:1px solid #111827;background:#111827;color:#fff;border-radius:8px;cursor:pointer}
+    button:disabled{opacity:.6;cursor:not-allowed}
+    table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
+    th,td{border:1px solid #e5e7eb;padding:6px;text-align:center}
+    #out{flex:1;margin-top:8px;overflow:auto;border:1px solid #e5e7eb;border-radius:8px;padding:8px;background:#fafafa;white-space:pre-wrap}
+    #chartWrap{border:1px solid #e5e7eb;border-radius:8px;padding:8px;margin-top:8px;background:#fff}
+    #chart{width:100%; height:220px; display:block;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="simWrap">
+      <!-- Pastikan iframe memenuhi seluruh kolom -->
+      <iframe id="phet" class="sim" src="https://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_all.html" allowfullscreen></iframe>
+    </div>
+    <aside>
+      <h1>Analisis Data (AI)</h1>
+      <div class="hint">Masukkan data: tegangan (V), arus (A), hambatan (Ω). Tambah beberapa titik → Analisis.</div>
+
+      <label>Tegangan V (Volt)</label>
+      <input id="v" type="number" step="0.01" placeholder="mis. 3" />
+      <label>Arus I (Ampere)</label>
+      <input id="i" type="number" step="0.001" placeholder="mis. 0.15" />
+      <label>Hambatan R (Ohm) — opsional</label>
+      <input id="r" type="number" step="0.01" placeholder="mis. 20" />
+
+      <button id="add">Tambah Titik</button>
+      <table id="tbl">
+        <thead><tr><th>#</th><th>V</th><th>I</th><th>R</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      
+      <div id="chartWrap">
+        <div style="font-size:12px;color:#374151;margin-bottom:4px">Grafik V vs I</div>
+        <canvas id="chart"></canvas>
+      </div>
+
+      <button id="analyze" style="margin-top:8px;">Analisis dengan AI</button>
+      <div id="out"></div>
+    </aside>
+  </div>
+
+<script>
+const data = []; // {V,I,R?}
+const tb = document.querySelector('#tbl tbody');
+const out = document.getElementById('out');
+const chart = document.getElementById('chart');
+const ctx = chart.getContext('2d');
+
+function drawChart(){
+  // ukuran canvas responsif dengan parent
+  const rect = chart.parentElement.getBoundingClientRect();
+  chart.width = rect.width - 16; // padding
+  chart.height = 220;
+
+  // batas data
+  const xs = data.map(p=>p.I);
+  const ys = data.map(p=>p.V);
+  const minX = Math.min(0, ...(xs.length?xs:[0]));
+  const maxX = Math.max(1, ...(xs.length?xs:[1]));
+  const minY = Math.min(0, ...(ys.length?ys:[0]));
+  const maxY = Math.max(1, ...(ys.length?ys:[1]));
+
+  // fungsi skala
+  const pad = 30;
+  const W = chart.width, H = chart.height;
+  function xToPx(x){ return pad + (x - minX) / (maxX - minX || 1) * (W - 2*pad); }
+  function yToPx(y){ return H - pad - (y - minY) / (maxY - minY || 1) * (H - 2*pad); }
+
+  // bersihkan
+  ctx.clearRect(0,0,W,H);
+
+  // axis
+  ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad, H - pad); ctx.lineTo(W-pad, H - pad); ctx.stroke(); // x
+  ctx.beginPath(); ctx.moveTo(pad, H - pad); ctx.lineTo(pad, pad); ctx.stroke(); // y
+  ctx.fillStyle = '#374151'; ctx.font = '12px system-ui';
+  ctx.fillText('I (A)', W - pad - 24, H - pad + 20);
+  ctx.fillText('V (V)', pad - 22, pad - 8);
+
+  // points
+  ctx.fillStyle = '#2563eb';
+  data.forEach(p=>{
+    const x = xToPx(p.I), y = yToPx(p.V);
+    ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2); ctx.fill();
+  });
+
+  // best-fit line V = m I
+  if (data.length >= 2){
+    let sumI=0,sumV=0,sumII=0,sumIV=0;
+    data.forEach(p=>{ sumI+=p.I; sumV+=p.V; sumII+=p.I*p.I; sumIV+=p.I*p.V; });
+    const n=data.length, denom = (n*sumII - sumI*sumI);
+    if (Math.abs(denom) > 1e-9){
+      const m = (n*sumIV - sumI*sumV)/denom;
+      const y1 = m*minX, y2 = m*maxX;
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(xToPx(minX), yToPx(y1)); ctx.lineTo(xToPx(maxX), yToPx(y2)); ctx.stroke();
+      ctx.fillStyle = '#ef4444'; ctx.fillText('R ≈ '+m.toFixed(2)+' Ω', xToPx(maxX)-80, yToPx(y2)-6);
+    }
+  }
+}
+
+document.getElementById('add').onclick = () => {
+  const V = parseFloat(document.getElementById('v').value);
+  const I = parseFloat(document.getElementById('i').value);
+  const Rraw = document.getElementById('r').value;
+  const R = Rraw === '' ? null : parseFloat(Rraw);
+  if (Number.isFinite(V) && Number.isFinite(I)) {
+    data.push({V,I,R});
+    render();
+  } else {
+    alert('Isi minimal V dan I.');
+  }
+};
+
+function render(){
+  tb.innerHTML = '';
+  data.forEach((row, idx) => {
+    const tr = document.createElement('tr');
+    const rcalc = row.R ?? (row.I !== 0 ? (row.V/row.I) : null);
+    tr.innerHTML = `<td>${idx+1}</td><td>${row.V}</td><td>${row.I}</td><td>${rcalc!==null?rcalc.toFixed(2):''}</td>`;
+    tb.appendChild(tr);
+  });
+  drawChart();
+}
+
+document.getElementById('analyze').onclick = async () => {
+  if (!data.length) { alert('Tambahkan minimal 1 titik data.'); return; }
+  out.textContent = 'Menganalisis...';
+
+  // Coba panggil backend jika ada
+  let aiText = '';
+  try {
+    const resp = await fetch('/api/ai-analyze', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ topic:'Rangkaian Listrik', points:data })
+    });
+    if (resp.ok) {
+      const j = await resp.json();
+      aiText = j.analysis || '';
+    }
+  } catch(e){ /* abaikan, fallback */ }
+
+  if (!aiText) {
+    // Fallback lokal: ringkasan dasar + uji linier V vs I (Ohm)
+    let sumI=0,sumV=0,sumII=0,sumIV=0;
+    data.forEach(p=>{ sumI+=p.I; sumV+=p.V; sumII+=p.I*p.I; sumIV+=p.I*p.V; });
+    const n=data.length;
+    const denom = (n*sumII - sumI*sumI);
+    let R_est = null;
+    if (Math.abs(denom) > 1e-9){
+      const slope = (n*sumIV - sumI*sumV)/denom; // V ≈ slope * I  => slope ≈ R
+      R_est = slope;
+    }
+    const rs = data.map(p => (p.I!==0 ? (p.V/p.I) : null)).filter(x=>x!==null);
+    const R_avg = rs.length ? (rs.reduce((a,b)=>a+b,0)/rs.length) : null;
+
+    aiText = "Analisis lokal (tanpa AI server):\n";
+    if (R_est!==null) aiText += `• Estimasi R (regresi V~I): ≈ ${R_est.toFixed(2)} Ω\n`;
+    if (R_avg!==null) aiText += `• R rata-rata (V/I): ≈ ${R_avg.toFixed(2)} Ω\n`;
+    aiText += "• Interpretasi: Jika V berbanding lurus dengan I (grafik garis lurus melalui (0,0)), rangkaian mematuhi Hukum Ohm.\n";
+    aiText += "• Saran: Coba ubah R, lalu catat pasangan (V,I) baru untuk melihat perubahan gradien (R).";
+  }
+
+  out.textContent = aiText;
+};
+
+// responsive redraw
+window.addEventListener('resize', drawChart);
+drawChart();
+</script>
+</body>
+</html>

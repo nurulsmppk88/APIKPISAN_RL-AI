@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Chatbox Edukasi AI • Rangkaian Listrik (Teks saja)</title>
+<style>
+  :root{ --ink:#0f172a; --gray:#6b7280; --card:#ffffff; --muted:#f3f4f6; --brand:#111827; --accent:#22d3ee; --good:#10b981; --warn:#f59e0b; }
+  *{box-sizing:border-box}
+  body{margin:0; font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial; background:#fff; color:var(--ink)}
+  .wrap{max-width:1100px; margin:0 auto; padding:12px}
+  .hero{height:160px; border-radius:16px; overflow:hidden; position:relative; box-shadow:0 6px 24px rgba(0,0,0,.15); background:#0f172a; margin-bottom:12px}
+  .hero svg{width:100%; height:100%; display:block}
+  .chat{border:1px solid #e5e7eb; border-radius:12px; background:var(--card); display:flex; flex-direction:column; overflow:hidden; min-height:520px}
+  .chatHdr{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px; background:var(--muted); border-bottom:1px solid #e5e7eb}
+  .badge{background:var(--accent); font-weight:700; font-size:12px; padding:6px 8px; border-radius:999px; color:#05272f}
+  .chatLog{flex:1; padding:12px; overflow:auto}
+  .msg{display:flex; gap:8px; margin:10px 0}
+  .avatar{width:28px; height:28px; border-radius:50%; background:var(--muted); display:flex; align-items:center; justify-content:center; font-weight:700}
+  .bubble{max-width:88%; padding:10px 12px; border-radius:12px; border:1px solid #e5e7eb; background:#fff; position:relative}
+  .me .bubble{background:#eef6ff; border-color:#bfdbfe}
+  .ai .bubble{background:#f8fafc}
+  .copyBtn{position:absolute; right:8px; top:8px; font-size:11px; border:1px solid #d1d5db; background:#fff; border-radius:8px; padding:2px 6px; cursor:pointer}
+  .tools{display:flex; gap:8px; padding:10px; border-top:1px solid #e5e7eb; background:#fff; flex-wrap:wrap; align-items:center}
+  textarea{flex:1; min-height:54px; max-height:140px; padding:10px 12px; border:1px solid #d1d5db; border-radius:10px; resize:vertical}
+  .btn{padding:10px 14px; border:1px solid #111827; background:#111827; color:#fff; border-radius:10px; cursor:pointer}
+  .btn.sec{background:#fff; color:#111827}
+  .note{font-size:12px; color:var(--gray)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero" role="img" aria-label="Banner Rangkaian Listrik">
+    <svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1f2937"/>
+        </linearGradient>
+        <linearGradient id="wire" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#a78bfa"/>
+        </linearGradient>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <rect width="1200" height="300" fill="url(#bg)"/>
+      <path d="M60,220 C 200,160 260,160 360,220 S 560,280 660,220 S 860,160 980,210" stroke="url(#wire)" stroke-width="4" fill="none" filter="url(#glow)"/>
+      <g transform="translate(260,200)">
+        <rect x="0" y="-16" width="58" height="32" rx="6" ry="6" fill="#111827" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="58" y="-10" width="6" height="20" rx="2" fill="#94a3b8"/>
+        <rect x="6" y="-10" width="22" height="20" rx="3" fill="#10b981"/>
+        <rect x="30" y="-10" width="22" height="20" rx="3" fill="#ef4444"/>
+      </g>
+      <g transform="translate(560,205)">
+        <path d="M-60,0 h20 l10,-12 l10,12 l10,-12 l10,12 l10,-12 l10,12 h20" stroke="#fbbf24" stroke-width="4" fill="none" filter="url(#glow)"/>
+      </g>
+      <g transform="translate(960,205)">
+        <circle cx="0" cy="-10" r="18" fill="#fde68a" stroke="#fbbf24" stroke-width="3" filter="url(#glow)"/>
+        <rect x="-8" y="0" width="16" height="10" rx="2" fill="#fbbf24"/>
+      </g>
+      <g font-family="Segoe UI, Roboto, Arial" fill="#fff">
+        <text x="60" y="120" font-size="28" font-weight="700">Chatbox Edukasi (AI) • Rangkaian Listrik</text>
+        <text x="60" y="155" font-size="15" opacity=".9">Tanya Hukum Ohm, seri–paralel, atau hitung cepat.</text>
+      </g>
+    </svg>
+  </div>
+
+  <section class="chat" aria-label="Chat edukasi AI">
+    <div class="chatHdr">
+      <span class="badge">Tutor AI</span>
+      <span class="note">Offline siap pakai; jika server <code>/api/chat</code> tersedia, jawaban lebih kaya.</span>
+    </div>
+
+    <div id="chatLog" class="chatLog" role="log" aria-live="polite"></div>
+
+    <div class="tools">
+      <textarea id="msgInput" placeholder="Tulis pertanyaan tentang hukum ohm, seri/paralel, atau hitungan... (Shift+Enter = baris baru)"></textarea>
+      <button id="btnSend" class="btn" type="button">Kirim</button>
+      <button id="btnClear" class="btn sec" type="button">Reset</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  // DOM
+  var chatLog = document.getElementById('chatLog');
+  var msgInput = document.getElementById('msgInput');
+  var btnSend = document.getElementById('btnSend');
+  var btnClear = document.getElementById('btnClear');
+
+  // Events
+  btnSend.addEventListener('click', sendMsg);
+  btnClear.addEventListener('click', function(){ chatLog.innerHTML=''; });
+  msgInput.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendMsg(); }
+  });
+
+  // Helpers
+  function addMsg(role, html){
+    var row = document.createElement('div');
+    row.className = 'msg ' + (role==='user'?'me':'ai');
+    row.innerHTML = '<div class="avatar">'+(role==='user'?'👩‍🎓':'🤖')+'</div>' +
+                    '<div class="bubble"><button class="copyBtn" title="Salin teks">Salin</button><div class="content">'+html+'</div></div>';
+    row.querySelector('.copyBtn').addEventListener('click', function(){
+      var text = row.querySelector('.content').innerText;
+      if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text); }
+    });
+    chatLog.appendChild(row);
+    chatLog.scrollTop = chatLog.scrollHeight;
+  }
+  function esc(s){ return (s||'').replace(/[&<>"]/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]); }); }
+
+  // Send text
+  function sendMsg(){
+    var text = (msgInput.value || '').trim();
+    if (!text){ return; }
+    addMsg('user', esc(text));
+    msgInput.value = '';
+
+    askServer(text).then(function(res){
+      addMsg('ai', res);
+    }).catch(function(){
+      var res = offlineAnswer(text);
+      addMsg('ai', res);
+    });
+  }
+
+  // Try server (optional)
+  function askServer(text){
+    return new Promise(function(resolve, reject){
+      try{
+        var ctrl = new AbortController();
+        setTimeout(function(){ try{ctrl.abort();}catch(e){} }, 7000);
+        fetch('/api/chat', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ message:text, topic:'rangkaian listrik', mode:'tutor' }),
+          signal: ctrl.signal
+        }).then(function(r){
+          if(!r.ok) throw new Error('server');
+          return r.json();
+        }).then(function(j){
+          if(!j || !j.answer) throw new Error('noans');
+          resolve(j.answer);
+        }).catch(function(){ reject(); });
+      } catch(e){ reject(); }
+    });
+  }
+
+  // ===== OFFLINE ENGINE =====
+  function offlineAnswer(text){
+    var t = text.toLowerCase();
+
+    // A) Jika ada 2 dari V/I/R → hitung yang hilang
+    var parsed = parseVIR(t);
+    if (parsed.countKnown >= 2){
+      var html = solveOhm(parsed);
+      if (html) return html;
+    }
+
+    // B) Hitung R ekivalen seri/paralel jika mendeteksi daftar angka
+    var Rs = extractResistorList(t);
+    if (Rs.list.length >= 2 && Rs.type){
+      return explainReq(Rs.list, Rs.type);
+    }
+
+    // C) Penjelasan konsep singkat
+    if (t.indexOf('hukum ohm')>=0 || t.indexOf('ohm')>=0){
+      return wrap('Hukum Ohm: <b>V = I × R</b>. Turunan: <b>I = V/R</b>, <b>R = V/I</b>. Satuan: V (Volt), I (Ampere), R (Ohm).');
+    }
+    if (t.indexOf('seri')>=0 && t.indexOf('paralel')>=0){
+      return wrap('Seri: arus sama, <b>R<sub>ek</sub>=R₁+R₂+…</b>.<br/>Paralel: tegangan sama, <b>1/R<sub>ek</sub>=1/R₁+1/R₂+…</b> (2 resistor: <b>R<sub>ek</sub>=(R₁·R₂)/(R₁+R₂)</b>).');
+    }
+    if (t.indexOf('seri')>=0){ return wrap('Rangkaian seri: satu jalur arus. <b>R<sub>ek</sub>=R₁+R₂+…</b>.'); }
+    if (t.indexOf('paralel')>=0){ return wrap('Rangkaian paralel: bercabang. <b>1/R<sub>ek</sub>=1/R₁+1/R₂+…</b>.'); }
+
+    // D) Default prompt
+    return wrap('Sertakan data yang diketahui (mis: V=9 V, R1=3 Ω seri R2=6 Ω) supaya saya hitungkan <b>R<sub>ek</sub></b> dan besar <b>I</b>/<b>V</b>.');
+  }
+  function wrap(html){ return '<div>'+html+'</div>'; }
+
+  function parseVIR(t){
+    var out = {V:null,I:null,R:null,countKnown:0}, m;
+    m = /\bv\s*=\s*([0-9]+(?:\.[0-9]+)?)/.exec(t); if(m) out.V=parseFloat(m[1]);
+    m = /\bi\s*=\s*([0-9]+(?:\.[0-9]+)?)/.exec(t); if(m) out.I=parseFloat(m[1]);
+    m = /\br\s*=\s*([0-9]+(?:\.[0-9]+)?)/.exec(t); if(m) out.R=parseFloat(m[1]);
+    if (out.V==null){ m = /([0-9]+(?:\.[0-9]+)?)\s*(v|volt)\b/.exec(t); if(m) out.V=parseFloat(m[1]); }
+    if (out.I==null){ m = /([0-9]+(?:\.[0-9]+)?)\s*(a|amp|ampere)\b/.exec(t); if(m) out.I=parseFloat(m[1]); }
+    if (out.R==null){ m = /([0-9]+(?:\.[0-9]+)?)\s*(ohm|Ω)\b/.exec(t); if(m) out.R=parseFloat(m[1]); }
+    out.countKnown = (out.V!=null)+(out.I!=null)+(out.R!=null);
+    return out;
+  }
+  function solveOhm(o){
+    function r(x){ return Math.round(x*1000)/1000; }
+    if (o.V!=null && o.I!=null && o.R==null){ return wrap('Diketahui V='+o.V+' V dan I='+o.I+' A.<br/><b>R = V/I = '+o.V+'/'+o.I+' = '+r(o.V/o.I)+' Ω</b>.'); }
+    if (o.V!=null && o.R!=null && o.I==null){ return wrap('Diketahui V='+o.V+' V dan R='+o.R+' Ω.<br/><b>I = V/R = '+o.V+'/'+o.R+' = '+r(o.V/o.R)+' A</b>.'); }
+    if (o.I!=null && o.R!=null && o.V==null){ return wrap('Diketahui I='+o.I+' A dan R='+o.R+' Ω.<br/><b>V = I×R = '+o.I+'×'+o.R+' = '+r(o.I*o.R)+' V</b>.'); }
+    return null;
+  }
+  function extractResistorList(t){
+    var type = t.indexOf('paralel')>=0 ? 'paralel' : (t.indexOf('seri')>=0 ? 'seri' : null);
+    var nums = [], re = /([0-9]+(?:\.[0-9]+)?)\s*(?:ohm|Ω)?/g, m;
+    while((m=re.exec(t))){ nums.push(parseFloat(m[1])); }
+    return {type:type, list:nums};
+  }
+  function explainReq(list, type){
+    function r(x){ return Math.round(x*1000)/1000; }
+    if (type==='seri'){
+      var sum = list.reduce(function(a,b){return a+b;},0);
+      return '<div><b>Hambatan ekivalen (seri)</b><br/>R<sub>ek</sub> = '+list.join(' + ')+' = <b>'+sum+' Ω</b>.</div>';
+    } else {
+      var inv = list.map(function(x){return 1/x;}), sumInv = inv.reduce(function(a,b){return a+b;},0), req = r(1/sumInv);
+      return '<div><b>Hambatan ekivalen (paralel)</b><br/>1/R<sub>ek</sub> = '+list.map(function(x){return '1/'+x;}).join(' + ')+' = '+r(sumInv)+' ⇒ R<sub>ek</sub> = <b>'+req+' Ω</b>.</div>';
+    }
+  }
+
+  // Greeting
+  addMsg('ai', 'Halo! Silakan tanya apa pun tentang Hukum Ohm, rangkaian seri/paralel, atau hitungan V/I/R.');
+})();
+</script>
+</body>
+</html>

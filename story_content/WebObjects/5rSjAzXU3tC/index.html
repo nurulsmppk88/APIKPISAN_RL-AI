@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Finder Minimal • Video / PPT Rangkaian Listrik</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font:14px system-ui,-apple-system,Segoe UI,Roboto,Arial;background:#fff;color:#111}
+    .wrap{max-width:900px;margin:0 auto;padding:12px}
+    .hero{width:100%;height:180px;margin:0 0 16px;border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.15);background:#0f172a}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+    input[type="text"]{flex:1;min-width:260px;padding:10px 12px;border:1px solid #d1d5db;border-radius:999px}
+    button{padding:10px 14px;border:1px solid #111827;background:#111827;color:#fff;border-radius:999px;cursor:pointer}
+    button.secondary{background:#fff;color:#111827}
+    .hint{margin-top:8px;text-align:center;color:#6b7280;font-size:12px}
+    .mot{margin-top:14px;text-align:center;font-size:13px;color:#374151;background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px}
+    .illus{margin:10px auto 0; width:min(760px,100%); height:110px; border-radius:12px; overflow:hidden; background:#0f172a}
+    .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;background:#111827;color:#fff;font-size:12px;padding:8px 12px;border-radius:8px;opacity:0;transition:opacity .3s}
+    .toast.show{opacity:.95}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Banner SVG -->
+    <div class="hero" role="img" aria-label="Banner Rangkaian Listrik">
+      <svg viewBox="0 0 1200 300" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1f2937"/>
+          </linearGradient>
+          <linearGradient id="wire" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#a78bfa"/>
+          </linearGradient>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="6" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <rect width="1200" height="300" fill="url(#bg)"/>
+        <path d="M80,210 C 240,150 320,150 420,210 S 640,270 740,210 S 960,150 1100,200" stroke="url(#wire)" stroke-width="4" fill="none" filter="url(#glow)"/>
+        <g transform="translate(420,200)"><rect x="0" y="-16" width="58" height="32" rx="6" fill="#111827" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="58" y="-10" width="6" height="20" rx="2" fill="#94a3b8"/><rect x="6" y="-10" width="22" height="20" rx="3" fill="#10b981"/>
+          <rect x="30" y="-10" width="22" height="20" rx="3" fill="#ef4444"/></g>
+        <g transform="translate(740,205)"><path d="M-60,0 h20 l10,-12 l10,12 l10,-12 l10,12 l10,-12 l10,12 h20" stroke="#fbbf24" stroke-width="4" fill="none" filter="url(#glow)"/></g>
+        <g transform="translate(1100,205)"><circle cx="0" cy="-10" r="18" fill="#fde68a" stroke="#fbbf24" stroke-width="3" filter="url(#glow)"/>
+          <rect x="-8" y="0" width="16" height="10" rx="2" fill="#fbbf24"/><rect x="-10" y="10" width="20" height="6" rx="2" fill="#9ca3af"/></g>
+        <g font-family="Segoe UI, Roboto, Arial" fill="#fff">
+          <text x="80" y="120" font-size="32" font-weight="700">Cari Materi (AI) • Rangkaian Listrik</text>
+          <text x="80" y="155" font-size="16" opacity=".9">Ketikkan topik lalu pilih: Video atau PPT. Hasil dibuka di tab baru.</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Minimal controls -->
+    <div class="row" style="margin-bottom:6px">
+      <input id="q" type="text" placeholder="Contoh: hukum ohm, seri paralel, hambatan ekuivalen"/>
+      <button id="btnVid">Cari Video</button>
+      <button id="btnPpt" class="secondary">Cari PPT</button>
+    </div>
+    <div class="mot"><b>Motivasi:</b> Semangat belajar rangkaian listrik karena dari arus, tegangan, dan hambatan inilah kita bisa memahami cara kerja alat sehari‑hari—mulai dari lampu hingga gawai! Ayo eksplor, coba, dan buktikan konsepnya lewat video & PPT terbaik. ⚡️</div>
+    <!-- Small illustration strip to fill space nicely -->
+    <div class="illus" aria-hidden="true">
+      <svg viewBox="0 0 1200 200" width="100%" height="100%">
+        <defs>
+          <linearGradient id="wire2" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#a78bfa"/>
+          </linearGradient>
+          <filter id="g2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect width="1200" height="200" fill="#0f172a"/>
+        <path d="M60,120 C 220,60 380,60 540,120 S 860,180 1060,120" stroke="url(#wire2)" stroke-width="4" fill="none" filter="url(#g2)"/>
+        <g transform="translate(300,110)"><rect x="-25" y="-12" rx="3" width="50" height="24" fill="#10b981"/><rect x="25" y="-8" rx="2" width="7" height="16" fill="#94a3b8"/></g>
+        <g transform="translate(600,115)"><path d="M-50,0 h14 l8,-10 l8,10 l8,-10 l8,10 h14" stroke="#fbbf24" stroke-width="4" fill="none" filter="url(#g2)"/></g>
+        <g transform="translate(930,115)"><circle cx="0" cy="-8" r="14" fill="#fde68a" stroke="#fbbf24" stroke-width="3" filter="url(#g2)"/></g>
+      </svg>
+    </div>
+    <div class="hint">Tips: jika tab baru tidak terbuka, izinkan pop‑up untuk situs/course ini.</div>
+  </div>
+
+  <div class="toast" id="toast">Izinkan pop‑up agar tab baru bisa dibuka.</div>
+
+<script>
+const q = document.getElementById('q');
+document.getElementById('btnVid').onclick = () => openVideo(q.value.trim() || 'rangkaian listrik dasar');
+document.getElementById('btnPpt').onclick = () => openPpt(q.value.trim() || 'rangkaian listrik dasar');
+
+function openVideo(query){
+  const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+  openNewTab(url);
+}
+function openPpt(query){
+  const url = `https://www.google.com/search?q=${encodeURIComponent(query)}+filetype:pptx`;
+  openNewTab(url);
+}
+
+// Open exactly ONE tab (no about:blank). If blocked, show toast.
+function openNewTab(url){
+  try {
+    const w = window.open(url, '_blank', 'noopener,noreferrer'); // direct open to target
+    if (!w) showToast();
+  } catch(e) {
+    showToast();
+  }
+}
+
+function showToast(){
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2000);
+}
+</script>
+</body>
+</html>
